@@ -1,0 +1,100 @@
+model Tag {
+  id    BigInt               @id @default(autoincrement())
+  name  String               @db.VarChar(100)
+  posts postTags[]
+
+  @@map("post_app_tag")
+}
+
+model Post {
+  id         BigInt               @id @default(autoincrement())
+  title      String               @db.VarChar(255)
+  topic      String?              @db.VarChar(255)
+  content    String
+  created_at DateTime             @db.Timestamptz(6)
+  authorId   BigInt               @map("author_id")
+  updated_at DateTime?            @updatedAt @db.Timestamptz(6)
+  author     User                 @relation(fields: [authorId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "post_app_post_author_id_4cf2f14d_fk_user_app_user_id")
+  tags       postTags[]
+  hearts     PostHeart[]
+  images     PostImage[]
+  likes      PostLike[]
+  links      PostLink[]
+  views      PostView[]
+
+  @@index([authorId], map: "post_app_post_author_id_4cf2f14d")
+  @@map("post_app_post")
+}
+
+model postTags {
+  id            BigInt @id @default(autoincrement())
+  postId       BigInt @map("post_id")
+  tagId        BigInt @map("tag_id")
+  post Post   @relation(fields: [postId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "post_app_post_tags_post_id_b72298ea_fk_post_app_post_id")
+  tag  Tag    @relation(fields: [tagId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "post_app_post_tags_tag_id_df0ee56c_fk_post_app_tag_id")
+
+  @@unique([postId, tagId], map: "post_app_post_tags_post_id_tag_id_f9d7c733_uniq")
+  @@index([postId], map: "post_app_post_tags_post_id_b72298ea")
+  @@index([tagId], map: "post_app_post_tags_tag_id_df0ee56c")
+  @@map("post_app_post_tags")
+}
+
+model PostImage {
+  id               BigInt @id @default(autoincrement())
+  postId           BigInt @map("post_id")
+  compressed_image String @db.VarChar(100)
+  original_image   String @db.VarChar(100)
+  post             Post   @relation(fields: [postId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "post_app_postimage_post_id_f96e8718_fk_post_app_post_id")
+
+  @@index([postId], map: "post_app_postimage_post_id_f96e8718")
+  @@map("post_app_postimage")
+}
+
+model PostLike {
+  id     BigInt @id @default(autoincrement())
+  postId BigInt @map("post_id")
+  userId BigInt @map("user_id")
+  post   Post   @relation(fields: [postId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "post_app_postlike_post_id_fe24b1be_fk_post_app_post_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "post_app_postlike_user_id_12715559_fk_user_app_user_id")
+
+  @@unique([userId, postId], map: "unique_post_like")
+  @@index([postId], map: "post_app_postlike_post_id_fe24b1be")
+  @@index([userId], map: "post_app_postlike_user_id_12715559")
+  @@map("post_app_postlike")
+}
+
+model PostHeart {
+  id     BigInt @id @default(autoincrement())
+  postId BigInt @map("post_id")
+  userId BigInt @map("user_id")
+  post   Post   @relation(fields: [postId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "post_app_postheart_post_id_556aaef5_fk_post_app_post_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "post_app_postheart_user_id_e3112196_fk_user_app_user_id")
+
+  @@unique([userId, postId], map: "unique_post_hearts")
+  @@index([postId], map: "post_app_postheart_post_id_556aaef5")
+  @@index([userId], map: "post_app_postheart_user_id_e3112196")
+  @@map("post_app_postheart")
+}
+
+model PostView {
+  id     BigInt @id @default(autoincrement())
+  postId BigInt @map("post_id")
+  userId BigInt @map("user_id")
+  post   Post   @relation(fields: [postId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "post_app_postview_post_id_bfaa8cff_fk_post_app_post_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "post_app_postview_user_id_3e80c157_fk_user_app_user_id")
+
+  @@unique([userId, postId], map: "unique_post_view")
+  @@index([postId], map: "post_app_postview_post_id_bfaa8cff")
+  @@index([userId], map: "post_app_postview_user_id_3e80c157")
+  @@map("post_app_postview")
+}
+
+model PostLink {
+  id     BigInt @id @default(autoincrement())
+  url    String @db.VarChar(200)
+  postId BigInt @map("post_id")
+  post   Post   @relation(fields: [postId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "post_app_postlink_post_id_38de8dee_fk_post_app_post_id")
+
+  @@index([postId], map: "post_app_postlink_post_id_38de8dee")
+  @@map("post_app_postlink")
+}
